@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Brand Launch Film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --dark: #060A19;
+    --dark-2: #0B1022;
+    --navy: #0B1347;
+    --accent: #1F45E0;
+    --accent-2: #2F5FEA;
+    --accent-hi: #5B92FF;
+    --soft: #8FB0FF;
+    --mist: #EEF3FF;
+    --canvas: #F8FAFF;
+    --line: #DDE5F5;
+    --dash: #C7D4EC;
+    --sub: #5B6380;
+    --faint: #8A93B0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--dark);
+    font-family: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .scene.active { display: block; }
+  .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace; }
+  .pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+  #mascot-anchor {
+    position: absolute;
+    left: 960px;
+    top: 540px;
+    transform: translate(-50%, -50%);
+    z-index: 50;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mascot-svg {
+    display: block;
+    shape-rendering: crispEdges;
+    filter: drop-shadow(0 14px 36px rgba(6, 10, 25, 0.36));
+  }
+
+  .dash-h { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--dash); }
+  .dash-v { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--dash); }
+  .cross-mark { position: absolute; width: 15px; height: 15px; transform: translate(-50%, -50%); }
+  .cross-mark::before, .cross-mark::after { content: ""; position: absolute; background: var(--faint); }
+  .cross-mark::before { left: 7px; top: 0; width: 1.5px; height: 15px; }
+  .cross-mark::after { top: 7px; left: 0; height: 1.5px; width: 15px; }
+
+  .sky-grad {
+    background: linear-gradient(180deg, var(--dark) 0%, #0D207A 26%, #1F4AD8 52%, var(--accent-hi) 72%, #DCE8FF 88%, var(--canvas) 100%);
+  }
+
+  .dot-grid {
+    background-color: var(--dark-2);
+    background-image: radial-gradient(rgba(143, 176, 255, 0.22) 1.6px, transparent 1.7px);
+    background-size: 22px 22px;
+  }
+
+  .phone-frame {
+    position: absolute;
+    right: 170px;
+    top: 112px;
+    width: 780px;
+    height: 1120px;
+    border-radius: 76px;
+    padding: 14px;
+    background: linear-gradient(180deg, #1E2942 0%, var(--dark) 100%);
+    box-shadow: 0 40px 100px rgba(6, 10, 25, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+  }
+  .phone-screen { position: relative; width: 100%; height: 100%; border-radius: 62px; overflow: hidden; }
+  .phone-island { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 176px; height: 44px; border-radius: 999px; background: #000; z-index: 20; }
+  .phone-status { position: absolute; top: 26px; left: 44px; right: 44px; display: flex; justify-content: space-between; font-size: 22px; font-weight: 600; z-index: 19; }
+
+  .crt-scanlines {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(180deg, rgba(6,10,25,0) 0px, rgba(6,10,25,0) 3px, rgba(6,10,25,0.36) 3px, rgba(6,10,25,0.36) 6px);
+    pointer-events: none;
+  }
+  .crt-vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 32% 28%, rgba(31,59,214,0.28) 0%, rgba(6,10,25,0.72) 55%, rgba(2,4,12,0.96) 100%);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="scene" id="s-open" style="background:var(--canvas);">
+    <div class="dash-h" style="top:340px;"></div>
+    <div class="dash-h" style="top:740px;"></div>
+    <div class="dash-v" style="left:410px;"></div>
+    <div class="dash-v" style="left:1510px;"></div>
+    <div class="cross-mark" style="left:410px; top:340px;"></div>
+    <div class="cross-mark" style="left:1510px; top:340px;"></div>
+    <div class="cross-mark" style="left:410px; top:740px;"></div>
+    <div class="cross-mark" style="left:1510px; top:740px;"></div>
+    <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;">
+      <div style="display:flex; align-items:center; gap:26px;">
+        <div id="open-chip-1" style="padding:22px 42px; background:var(--mist); border:1.5px solid var(--line); font-size:40px; font-weight:600; color:#3B4566;">Files</div>
+        <div id="open-chip-2" style="padding:22px 44px; background:var(--accent-2); border:1.5px solid var(--accent); font-size:40px; font-weight:600; color:#FFF;">Build</div>
+        <div id="open-slot" style="width:154px; height:154px; flex:none;"></div>
+        <div id="open-name" style="font-size:84px; font-weight:700; color:var(--navy); letter-spacing:-0.042em; margin-right:12px;">YourBrand</div>
+        <div id="open-chip-3" style="padding:22px 42px; background:var(--mist); border:1.5px solid var(--line); font-size:40px; font-weight:600; color:#3B4566;">Ship</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene sky-grad" id="s-sky"></div>
+
+  <div class="scene" id="s-search" style="background:var(--canvas);">
+    <div class="dash-h" style="top:450px;"></div>
+    <div class="dash-h" style="top:630px;"></div>
+    <div style="position:absolute; left:50%; top:540px; transform:translate(-50%,-50%); width:1080px; height:132px; background:#FFF; border:2px solid var(--line); box-shadow:0 28px 70px rgba(11,19,71,0.09); display:flex; align-items:center; padding:0 24px 0 36px; gap:24px;">
+      <div id="search-slot" style="width:86px; height:86px; flex:none;"></div>
+      <div id="search-placeholder" style="flex:1; font-size:38px; color:var(--faint); letter-spacing:-0.02em;">Ask anything...</div>
+      <div id="search-shortcut" class="mono" style="padding:10px 18px; background:var(--mist); border:1.5px solid var(--line); color:var(--accent); font-size:24px; font-weight:600;">⌘K</div>
+      <div style="width:76px; height:76px; background:var(--accent-2); display:flex; align-items:center; justify-content:center; color:#FFF; font-size:36px; font-weight:600;">↑</div>
+    </div>
+  </div>
+
+  <div class="scene" id="s-dark-lockup" style="background:var(--dark);">
+    <div style="position:absolute; left:960px; top:540px; transform:translate(-50%,-50%); display:flex; align-items:center; gap:30px; white-space:nowrap;">
+      <div id="s3-mascot-slot" style="width:126px; height:126px; flex:none;"></div>
+      <div id="s3-wordmark" style="font-size:108px; font-weight:700; color:#FFF; letter-spacing:-0.042em; line-height:1;">YourBrand</div>
+      <div id="s3-cursor" style="display:none; width:6px; height:98px; background:var(--accent-hi); margin-left:-14px;"></div>
+    </div>
+    <div id="s3-sub" class="mono" style="position:absolute; left:50%; top:646px; transform:translateX(-50%); font-size:30px; font-weight:500; color:var(--soft); letter-spacing:0.16em; text-transform:uppercase; opacity:0;">yourbrand.com</div>
+  </div>
+
+  <div class="scene sky-grad" id="s-dock">
+    <div style="position:absolute; left:50%; top:540px; transform:translate(-50%,-50%); display:flex; align-items:center; gap:18px; padding:18px 26px; background:rgba(11,16,34,0.88); border:1.5px solid rgba(143,176,255,0.28); box-shadow:0 36px 80px rgba(6,10,25,0.48);">
+      <div class="mono" style="width:94px; height:94px; background:#141E40; border:1.5px solid #2B3F7C; color:#EAF0FF; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:600;">⌘</div>
+      <div class="mono" style="width:94px; height:94px; background:#141E40; border:1.5px solid #2B3F7C; color:#EAF0FF; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:600;">K</div>
+      <div class="mono" style="width:94px; height:94px; background:#141E40; border:1.5px solid #2B3F7C; color:#EAF0FF; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:600;">/</div>
+      <div class="mono" style="width:66px; height:94px; color:var(--soft); display:flex; align-items:center; justify-content:center; font-size:38px;">→</div>
+      <div id="dock-slot" style="width:118px; height:118px; background:var(--accent-2); border:2px solid var(--soft);"></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s-matrix"><canvas id="matrix-canvas" width="1920" height="1080" style="width:1920px; height:1080px; display:block;"></canvas></div>
+
+  <div class="scene" id="s-marquee" style="background:var(--accent);">
+    <div id="marquee-top" style="position:absolute; top:-72px; left:-180px; font-size:320px; font-weight:800; color:var(--dark); letter-spacing:-0.055em; white-space:nowrap; line-height:0.88; opacity:0.88;"></div>
+    <div id="marquee-bot" style="position:absolute; bottom:-72px; left:-320px; font-size:320px; font-weight:800; color:var(--dark); letter-spacing:-0.055em; white-space:nowrap; line-height:0.88; opacity:0.88;"></div>
+  </div>
+
+  <div class="scene" id="s-crt" style="background:#040814;">
+    <div style="position:absolute; inset:0; transform:perspective(1500px) rotateY(12deg) rotateX(5deg) scale(1.04); transform-origin:52% 45%;">
+      <div id="crt-text" class="mono" style="position:absolute; left:156px; top:76px; color:#6AA0FF; font-size:42px; line-height:1.48; letter-spacing:0.06em; text-shadow:0 0 20px rgba(91,146,255,0.9), 0 0 46px rgba(47,95,234,0.58); white-space:pre;"></div>
+    </div>
+    <div class="crt-scanlines"></div>
+    <div class="crt-vignette"></div>
+  </div>
+
+  <div class="scene" id="s-verb">
+    <div style="position:absolute; left:960px; top:540px; transform:translate(-50%,-50%); display:flex; align-items:center; gap:30px; white-space:nowrap;">
+      <div id="s8-slot" style="width:126px; height:126px; flex:none;"></div>
+      <div id="s8-text" style="font-size:108px; font-weight:700; letter-spacing:-0.042em; line-height:1;">Build</div>
+    </div>
+  </div>
+
+  <div class="scene" id="s-alpine" style="background:var(--dark);">
+    <img id="alpine-img" src="./assets/hero-art.jpg" style="width:1920px; height:1080px; object-fit:cover; transform-origin:center center;" />
+    <div style="position:absolute; inset:0; background:radial-gradient(circle at center, rgba(6,10,25,0.06) 0%, rgba(6,10,25,0.34) 100%);"></div>
+  </div>
+
+  <div class="scene" id="s-list" style="background:var(--accent);">
+    <div id="s10-items" style="position:absolute; left:1066px; top:0; width:760px;"></div>
+  </div>
+
+  <div class="scene" id="s-orbit" style="background:var(--dark);">
+    <div id="orbit-ring" style="position:absolute; left:960px; top:540px; width:0; height:0;"></div>
+  </div>
+
+  <div class="scene" id="s-feed" style="background:var(--dark-2);">
+    <div id="feed-col" style="position:absolute; left:836px; top:0; width:900px;"></div>
+  </div>
+
+  <div class="scene" id="s-phone-light" style="background:var(--mist);">
+    <div class="phone-frame" id="phone-light-frame"><div class="phone-screen" style="background:var(--canvas); color:var(--navy); padding:106px 40px;">
+      <div class="phone-island"></div>
+      <div class="phone-status" style="color:var(--navy);"><span>9:41</span><span class="mono" style="font-size:18px;">5G ▮▮▮</span></div>
+      <div id="pl-content"></div>
+    </div></div>
+  </div>
+
+  <div class="scene" id="s-phone-share" style="background:var(--accent);">
+    <div class="phone-frame" id="phone-share-frame"><div class="phone-screen" style="background:var(--dark-2); color:#EAF0FF; padding:106px 40px;">
+      <div class="phone-island"></div>
+      <div class="phone-status" style="color:#EAF0FF;"><span>9:41</span><span class="mono" style="font-size:18px;">5G ▮▮▮</span></div>
+      <div id="ps-content"></div>
+    </div></div>
+  </div>
+
+  <div class="scene" id="s-glass" style="background:var(--dark);">
+    <img id="glass-img" src="./assets/object-art.png" style="width:1920px; height:1080px; object-fit:cover; transform-origin:center center;" />
+    <div style="position:absolute; inset:0; background:radial-gradient(circle at center, rgba(6,10,25,0.02) 0%, rgba(6,10,25,0.30) 100%);"></div>
+  </div>
+
+  <div class="scene" id="s-clouds" style="background:#0F34D2;">
+    <img id="clouds-img" class="pixel" src="./assets/clouds.png" style="width:1920px; height:1080px; object-fit:cover; transform-origin:center center;" />
+  </div>
+
+  <div class="scene" id="s-phone-x" style="background:var(--dark);">
+    <div class="phone-frame" id="phone-x-frame"><div class="phone-screen" style="background:#000; color:#FFF;">
+      <div class="phone-island"></div>
+      <div class="phone-status" style="color:#FFF;"><span>9:41</span><span class="mono" style="font-size:18px;">5G ▮▮▮</span></div>
+      <div style="height:290px; overflow:hidden;"><img src="./assets/hero-art.jpg" style="width:100%; height:100%; object-fit:cover;" /></div>
+      <div id="px-content"></div>
+    </div></div>
+  </div>
+
+  <div class="scene dot-grid" id="s-dotbrand">
+    <div style="position:absolute; left:960px; top:540px; transform:translate(-50%,-50%); display:flex; flex-direction:column; gap:26px;">
+      <div style="display:flex; align-items:center; gap:30px;">
+        <div id="dot-slot" style="width:126px; height:126px; flex:none;"></div>
+        <div id="dot-name" style="font-size:108px; font-weight:700; color:#FFF; letter-spacing:-0.042em; line-height:1;">YourBrand</div>
+      </div>
+      <div style="padding-left:156px;">
+        <div id="dot-tagline" style="font-size:44px; line-height:1.2; color:#EAF0FF; letter-spacing:-0.02em;"></div>
+        <div id="dot-subline" style="font-size:32px; line-height:1.35; color:var(--soft); margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene" id="s-cipher" style="background:var(--dark);"><div id="cipher-grid" style="position:absolute; inset:0;"></div></div>
+  <div id="mascot-anchor"></div>
+</div>
+
+<script>
+// === EDIT THIS CONFIG FOR ANY BRAND ===
+const BRAND = {
+  name: 'YourBrand',
+  domain: 'yourbrand.com',
+  handle: '@yourbrand',
+  tagline: 'Your crisp one-line promise.',
+  subline: 'Built to feel effortless.',
+  searchPlaceholder: 'Search anything...',
+  shortcut: '⌘K',
+  chips: ['Files', 'Build', 'Ship'],
+  verbs: ['Design', 'Build', 'Verify', 'Ship'],
+  capabilities: ['Plan', 'Design', 'Build', 'Test', 'Sync', 'Share', 'Automate', 'Ship'],
+  crtLines: [
+    'RUNTIME     .......... [OK]',
+    'PIPELINE    .......... [READY]',
+    'QUALITY     .......... [LOCKED]',
+    'ASSETS      .......... [LOCAL]',
+    'BOOTING YourBrand',
+  ],
+  feed: [
+    { title: 'Task initialized', sub: 'Context loaded cleanly' },
+    { title: 'Assets ready', sub: 'Generated via monid.ai' },
+    { title: 'Build running', sub: 'Zero warnings on target' },
+    { title: 'Preview ready', sub: 'Ready to share anywhere' },
+    { title: 'Shipped live', sub: 'Deployed with confidence' },
+  ],
+  lightCard: { eyebrow: 'PRODUCT OVERVIEW', headline: 'Move faster.<br><span style="color:var(--accent-2);">Stay in control.</span>', body: 'Replace this card with real product copy and 2-3 status rows.' },
+  shareCard: { path: 'yourbrand.com/s/', title: 'Launch-Demo-4K.mov', meta: '128 MB · Ready now', note: 'Replace with your signature workflow or share view.', cta: 'Open Preview' },
+  bio: 'Short factual description of what your product does and who it is for.',
+  cipherTokens: ['0x', 'ai', 'go', 'ui', 'ok', 'v2', '4k', 'io', 'ts', 'py'],
+};
+
+// Replace this SVG with the target brand's mark (keep 'color', 'sticker', and 'white' modes).
+function getMascotSVG(size, mode = 'sticker') {
+  if (mode === 'white') {
+    return `<svg class="mascot-svg" width="${size}" height="${size}" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3" fill="#FFF"/><rect x="5" y="6" width="2" height="2" fill="#060A19"/><rect x="9" y="6" width="2" height="2" fill="#060A19"/><rect x="5" y="10" width="6" height="1.5" fill="#060A19"/></svg>`;
+  }
+  const stroke = mode === 'sticker' ? `<rect x="0.8" y="0.8" width="14.4" height="14.4" rx="4" fill="#FFF"/>` : '';
+  return `<svg class="mascot-svg" width="${size}" height="${size}" viewBox="0 0 16 16">${stroke}<rect x="2" y="2" width="12" height="12" rx="3" fill="#2F5FEA"/><rect x="5" y="6" width="2" height="2" fill="#FFF"/><rect x="9" y="6" width="2" height="2" fill="#FFF"/><rect x="5" y="10" width="6" height="1.5" fill="#FFF"/></svg>`;
+}
+
+// Hydrate text slots
+document.getElementById('open-name').textContent = BRAND.name;
+document.getElementById('open-chip-1').textContent = BRAND.chips[0];
+document.getElementById('open-chip-2').textContent = BRAND.chips[1];
+document.getElementById('open-chip-3').textContent = BRAND.chips[2];
+document.getElementById('search-placeholder').textContent = BRAND.searchPlaceholder;
+document.getElementById('search-shortcut').textContent = BRAND.shortcut;
+document.getElementById('crt-text').textContent = BRAND.crtLines.join('\n');
+document.getElementById('marquee-top').textContent = `${BRAND.domain.toUpperCase()} ${BRAND.domain.toUpperCase()}`;
+document.getElementById('marquee-bot').textContent = `${BRAND.domain.toUpperCase()} ${BRAND.domain.toUpperCase()}`;
+document.getElementById('dot-name').textContent = BRAND.name;
+document.getElementById('dot-tagline').textContent = BRAND.tagline;
+document.getElementById('dot-subline').textContent = BRAND.subline;
+document.getElementById('s3-sub').textContent = BRAND.domain;
+document.getElementById('pl-content').innerHTML = `
+  <div class="mono" style="font-size:16px;color:var(--accent);letter-spacing:0.14em;font-weight:600;">■ ${BRAND.lightCard.eyebrow}</div>
+  <div style="margin-top:20px;font-size:52px;font-weight:700;line-height:1.05;letter-spacing:-0.035em;">${BRAND.lightCard.headline}</div>
+  <div style="margin-top:18px;font-size:24px;line-height:1.45;color:var(--sub);">${BRAND.lightCard.body}</div>
+`;
+document.getElementById('ps-content').innerHTML = `
+  <div class="mono" style="font-size:20px;color:var(--soft);">${BRAND.shareCard.path}</div>
+  <div style="margin-top:44px;font-size:46px;font-weight:700;letter-spacing:-0.03em;">${BRAND.shareCard.title}</div>
+  <div class="mono" style="margin-top:12px;font-size:21px;color:var(--soft);">${BRAND.shareCard.meta}</div>
+  <div style="margin-top:34px;padding:26px;background:#121B38;border:1.5px solid #243052;border-radius:22px;font-size:22px;line-height:1.45;color:#9AA7CC;">${BRAND.shareCard.note}</div>
+  <div style="margin-top:28px;height:76px;border-radius:999px;background:var(--accent-2);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;">${BRAND.shareCard.cta}</div>
+`;
+document.getElementById('px-content').innerHTML = `
+  <div style="padding:0 42px;position:relative;">
+    <div style="margin-top:-88px;width:176px;height:176px;border-radius:999px;background:var(--navy);border:7px solid #000;display:flex;align-items:center;justify-content:center;">${getMascotSVG(112, 'color')}</div>
+    <div style="position:absolute;right:42px;top:26px;padding:14px 36px;border-radius:999px;background:#FFF;color:#000;font-size:24px;font-weight:700;">Follow</div>
+  </div>
+  <div style="padding:22px 42px;">
+    <div style="font-size:46px;font-weight:800;letter-spacing:-0.03em;">${BRAND.name}</div>
+    <div style="font-size:25px;color:#7C8AB3;">${BRAND.handle}</div>
+    <div style="font-size:28px;line-height:1.38;color:#EAF0FF;margin-top:22px;">${BRAND.bio}</div>
+    <div style="font-size:24px;color:var(--accent-hi);margin-top:22px;">${BRAND.domain}</div>
+  </div>
+`;
+
+const mctx = document.getElementById('matrix-canvas').getContext('2d');
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function drawMatrix(electric, seed) {
+  const r = rng(seed);
+  mctx.fillStyle = electric ? '#1F45E0' : '#080F2D';
+  mctx.fillRect(0, 0, 1920, 1080);
+  const chars = '0123456789abcdef';
+  mctx.font = '600 13px "Geist Mono", monospace';
+  for (let c = 0; c < 128; c++) {
+    const hot = c > 68 && c < 104 ? 0.85 : (c > 48 && c < 112 ? 0.42 : 0.16);
+    const cw = Math.sin(c * 0.27 + seed * 0.4) * 0.5 + 0.5;
+    for (let row = 0; row < 56; row++) {
+      const p = hot * (0.45 + 0.55 * cw) * (0.35 + 0.65 * (Math.sin(row * 0.18 + seed * 0.3) * 0.5 + 0.5));
+      if (r() < p * 0.92) {
+        const a = Math.min(1, p * (0.55 + r() * 0.65));
+        mctx.fillStyle = electric ? `rgba(235,244,255,${a.toFixed(2)})` : `rgba(91,146,255,${(a * 0.88).toFixed(2)})`;
+        if (r() < 0.42) mctx.fillRect(c * 15 + 2, row * 19.2 + 4, 8, 10);
+        else mctx.fillText(chars[(r() * 16) | 0], c * 15 + 2, row * 19.2 + 14);
+      }
+    }
+  }
+}
+
+const badgeShapes = [
+  `<svg width="152" height="152" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="#2F5FEA"/></svg>`,
+  `<svg width="152" height="152" viewBox="0 0 120 120"><polygon points="24,10 96,10 110,24 110,96 96,110 24,110 10,96 10,24" fill="#2F5FEA"/></svg>`,
+  `<svg width="152" height="152" viewBox="0 0 120 120"><rect x="14" y="14" width="92" height="92" rx="22" fill="#2F5FEA"/></svg>`,
+  `<svg width="152" height="152" viewBox="0 0 120 120"><polygon points="60,8 106,34 106,86 60,112 14,86 14,34" fill="#2F5FEA"/></svg>`,
+  `<svg width="152" height="152" viewBox="0 0 120 120"><rect x="8" y="20" width="104" height="80" rx="40" fill="#2F5FEA"/></svg>`,
+  `<svg width="152" height="152" viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="18" transform="rotate(45 60 60)" fill="#2F5FEA"/></svg>`,
+  `<svg width="152" height="152" viewBox="0 0 120 120"><polygon points="60,6 74,40 112,42 82,66 92,104 60,82 28,104 38,66 8,42 46,40" fill="#2F5FEA"/></svg>`,
+  `<svg width="152" height="152" viewBox="0 0 120 120"><path d="M60 10 L104 26 V60 C104 86 84 102 60 112 C36 102 16 86 16 60 V26 Z" fill="#2F5FEA"/></svg>`,
+];
+
+function drawOrbit(deg) {
+  let html = '';
+  for (let i = 0; i < 8; i++) {
+    const a = (i * 45 + deg - 90) * Math.PI / 180;
+    html += `<div style="position:absolute;left:${Math.cos(a)*500}px;top:${Math.sin(a)*325}px;transform:translate(-50%,-50%);width:152px;height:152px;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;inset:0;">${badgeShapes[i]}</div><div style="position:relative;z-index:2;">${getMascotSVG(60, 'white')}</div></div>`;
+  }
+  document.getElementById('orbit-ring').innerHTML = html;
+}
+
+function drawCapList(offset) {
+  let html = '';
+  BRAND.capabilities.forEach((label, i) => {
+    const d = i - offset;
+    const active = Math.abs(d) < 0.45;
+    html += `<div style="position:absolute;left:0;top:${540 + d*104}px;transform:translateY(-50%);font-size:84px;font-weight:${active?700:600};letter-spacing:-0.04em;color:${active?'#FFF':'rgba(220,232,255,'+Math.max(0.28,1-Math.abs(d)*0.24).toFixed(2)+')'};line-height:1;">${label}</div>`;
+  });
+  document.getElementById('s10-items').innerHTML = html;
+}
+
+function drawFeed(idx) {
+  let html = '';
+  BRAND.feed.forEach((item, i) => {
+    const d = i - idx;
+    const active = Math.abs(d) < 0.45;
+    html += `<div style="position:absolute;left:0;top:${540 + d*176}px;transform:translateY(-50%);width:900px;height:146px;padding:0 36px 0 48px;border-radius:26px;background:${active?'rgba(255,255,255,0.08)':'transparent'};border:1.5px solid ${active?'rgba(143,176,255,0.24)':'transparent'};display:flex;align-items:center;gap:44px;opacity:${Math.max(0.32,1-Math.abs(d)*0.28).toFixed(2)};"><div style="width:152px;height:152px;flex:none;display:flex;align-items:center;justify-content:center;">${active?'':`<div style="width:98px;height:98px;border-radius:22px;background:#14217E;border:1.5px solid #2F5FEA;display:flex;align-items:center;justify-content:center;">${getMascotSVG(54,'white')}</div>`}</div><div><div style="font-size:44px;font-weight:600;color:#EAF0FF;letter-spacing:-0.025em;">${item.title}</div><div style="font-size:28px;color:#8FB0FF;margin-top:6px;">${item.sub}</div></div></div>`;
+  });
+  document.getElementById('feed-col').innerHTML = html;
+}
+
+function drawCipher(v) {
+  const dark = v >= 2;
+  document.getElementById('s-cipher').style.background = dark ? '#000' : '#1F45E0';
+  const r = rng(42 + v * 99);
+  const rowH = 1080 / 5;
+  let html = '';
+  for (let row = 0; row < 5; row++) {
+    let x = 0;
+    while (x < 1920) {
+      const w = Math.min(1920 - x, Math.floor(140 + r() * 440));
+      const pick = r();
+      const bg = dark ? (pick < 0.5 ? '#000' : (pick < 0.8 ? '#1F45E0' : '#9AA7B8')) : (pick < 0.45 ? '#1F45E0' : '#9AA7B8');
+      const fg = bg === '#000' ? (r() < 0.5 ? '#000' : '#9AA7B8') : '#060A19';
+      const tok = BRAND.cipherTokens[(r() * BRAND.cipherTokens.length) | 0];
+      html += `<div class="mono" style="position:absolute;left:${x}px;top:${row*rowH}px;width:${w}px;height:${rowH}px;background:${bg};color:${fg};border:${bg==='#000'?'none':'4px solid #060A19'};display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:500;">${tok}</div>`;
+      x += w;
+    }
+  }
+  document.getElementById('cipher-grid').innerHTML = html;
+}
+
+const scenes = Array.from(document.querySelectorAll('.scene'));
+const show = (id) => scenes.forEach((s) => s.classList.toggle('active', s.id === id));
+const anchor = document.getElementById('mascot-anchor');
+const cx = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return r.left + r.width / 2; };
+const setMascot = (size, mode, x = 960, y = 540, scale = 1) => {
+  anchor.style.left = `${x}px`;
+  anchor.style.top = `${y}px`;
+  anchor.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(4)})`;
+  anchor.innerHTML = getMascotSVG(size, mode);
+};
+
+window.renderFrame = function (f) {
+  if (f <= 1) {
+    show('s-open');
+    const c1 = document.getElementById('open-chip-1'), c2 = document.getElementById('open-chip-2');
+    c1.style.background = f === 0 ? 'var(--accent-2)' : 'var(--mist)'; c1.style.color = f === 0 ? '#FFF' : '#3B4566';
+    c2.style.background = f === 1 ? 'var(--accent-2)' : 'var(--mist)'; c2.style.color = f === 1 ? '#FFF' : '#3B4566';
+    setMascot(146, 'color', cx('open-slot'), 540, f === 0 ? 0.97 : 1);
+  } else if (f <= 3) { show('s-sky'); setMascot(162, 'sticker', 960, 540, 1 + (f - 2) * 0.025); }
+  else if (f <= 7) { show('s-search'); setMascot(86, 'color', cx('search-slot'), 540); }
+  else if (f <= 9) { show('s-dark-lockup'); document.getElementById('s3-wordmark').textContent = BRAND.name; document.getElementById('s3-wordmark').style.display = 'block'; document.getElementById('s3-cursor').style.display = 'none'; document.getElementById('s3-sub').style.opacity = '0'; setMascot(126, 'sticker', cx('s3-mascot-slot'), 540); }
+  else if (f <= 11) { show('s-dock'); setMascot(90, 'white', cx('dock-slot'), 540); }
+  else if (f <= 13) { show('s-matrix'); drawMatrix(false, 100 + f * 7); setMascot(162, 'sticker'); }
+  else if (f <= 15) { show('s-marquee'); document.getElementById('marquee-top').style.left = `${-160 - (f - 14) * 32}px`; document.getElementById('marquee-bot').style.left = `${-420 + (f - 14) * 32}px`; setMascot(162, 'sticker'); }
+  else if (f <= 18) { show('s-crt'); setMascot(162, 'sticker'); }
+  else if (f <= 32) {
+    show('s-verb');
+    const idx = f <= 21 ? 0 : (f <= 24 ? 1 : (f <= 28 ? 2 : 3));
+    const bgs = ['#1F45E0', '#060A19', '#F8FAFF', '#1F45E0'];
+    const fgs = ['#FFF', '#FFF', '#0B1347', '#FFF'];
+    document.getElementById('s-verb').style.background = bgs[idx];
+    document.getElementById('s8-text').style.color = fgs[idx];
+    document.getElementById('s8-text').textContent = BRAND.verbs[idx];
+    setMascot(126, idx === 2 ? 'color' : 'sticker', cx('s8-slot'), 540);
+  }
+  else if (f <= 36) { show('s-matrix'); drawMatrix(true, 300 + f * 11); setMascot(162, 'sticker'); }
+  else if (f <= 41) { show('s-alpine'); document.getElementById('alpine-img').style.transform = `scale(${(1.03 + ((f - 37) / 4) * 0.05).toFixed(4)})`; setMascot(162, 'sticker'); }
+  else if (f <= 46) { show('s-list'); drawCapList(3.6 + ((f - 42) / 4) * 0.4); setMascot(152, 'sticker'); }
+  else if (f <= 57) { show('s-orbit'); drawOrbit(((f - 47) / 10) * 28); setMascot(154, 'white'); }
+  else if (f <= 64) { show('s-feed'); drawFeed(2.0); setMascot(128, 'sticker', 960, 540, 0.97 + Math.sin(((f - 58) / 6) * Math.PI) * 0.05); }
+  else if (f <= 71) { show('s-verb'); document.getElementById('s-verb').style.background = '#1F45E0'; document.getElementById('s8-text').style.color = '#FFF'; document.getElementById('s8-text').textContent = BRAND.domain; setMascot(126, 'sticker', cx('s8-slot'), 540); }
+  else if (f <= 79) { show('s-phone-light'); document.getElementById('phone-light-frame').style.top = `${128 - ((f - 72) / 7) * 28}px`; setMascot(158, 'color', 485, 540); }
+  else if (f <= 88) { show('s-phone-share'); document.getElementById('phone-share-frame').style.top = `${128 - ((f - 80) / 8) * 32}px`; setMascot(158, 'sticker', 485, 540); }
+  else if (f <= 97) { show('s-glass'); document.getElementById('glass-img').style.transform = `scale(${(1.01 + ((f - 89) / 8) * 0.06).toFixed(4)})`; setMascot(162, 'sticker'); }
+  else if (f <= 108) { show('s-clouds'); const t = (f - 98) / 10; document.getElementById('clouds-img').style.transform = `scale(${(1.02 + t * 0.06).toFixed(4)}) translateX(${(-t * 18).toFixed(1)}px)`; setMascot(164, 'sticker'); }
+  else if (f <= 119) { show('s-phone-x'); document.getElementById('phone-x-frame').style.top = `${130 - ((f - 109) / 10) * 30}px`; setMascot(160, 'sticker', 485, 540); }
+  else if (f <= 132) { show('s-dotbrand'); setMascot(126, 'sticker', cx('dot-slot'), 474); }
+  else if (f <= 145) { show('s-marquee'); const t = (f - 133) / 12; document.getElementById('marquee-top').style.left = `${-120 - t * 180}px`; document.getElementById('marquee-bot').style.left = `${-460 + t * 180}px`; setMascot(162, 'sticker'); }
+  else if (f <= 160) { show('s-cipher'); drawCipher(f <= 147 ? 0 : (f <= 152 ? 1 : (f <= 156 ? 2 : 3))); setMascot(162, 'sticker'); }
+  else if (f <= 176) { show('s-list'); const t = Math.min(1, (f - 161) / 11); drawCapList(6.2 - (1 - Math.pow(1 - t, 3)) * 5.2); setMascot(152, 'sticker'); }
+  else {
+    show('s-dark-lockup');
+    const target = BRAND.name;
+    const n = f >= 180 ? Math.min(target.length, Math.floor(((f - 180) / 12) * target.length) + 1) : 0;
+    const word = document.getElementById('s3-wordmark');
+    word.textContent = target.slice(0, n);
+    word.style.display = n > 0 ? 'block' : 'none';
+    const done = f >= 193;
+    document.getElementById('s3-cursor').style.display = (f >= 177 && !done) ? 'block' : 'none';
+    document.getElementById('s3-sub').style.opacity = f < 193 ? '0' : Math.min(1, (f - 193) / 6).toFixed(3);
+    setMascot(126, 'sticker', cx('s3-mascot-slot'), 540, f === 192 ? 1.05 : 1);
+  }
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>
