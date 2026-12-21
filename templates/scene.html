@@ -218,7 +218,8 @@
   </div>
 
   <div class="scene" id="s-clouds" style="background:#0F34D2;">
-    <img id="clouds-img" class="pixel" src="./assets/clouds.png" style="width:1920px; height:1080px; object-fit:cover; transform-origin:center center;" />
+    <canvas id="clouds-canvas" width="1920" height="1080" style="width:1920px; height:1080px; display:block; transform-origin:center center;"></canvas>
+    <img id="clouds-img" class="pixel" src="./assets/clouds.png" onerror="this.style.display='none'" onload="document.getElementById('clouds-canvas').style.display='none'" style="position:absolute; inset:0; width:1920px; height:1080px; object-fit:cover; transform-origin:center center;" />
   </div>
 
   <div class="scene" id="s-phone-x" style="background:var(--dark);">
@@ -412,6 +413,50 @@ function drawCipher(v) {
   document.getElementById('cipher-grid').innerHTML = html;
 }
 
+// Procedural Bayer-dithered pixel sky clouds fallback (used automatically if ./assets/clouds.png is absent)
+const cloudsCanvas = document.getElementById('clouds-canvas');
+const cctx = cloudsCanvas.getContext('2d');
+(function drawPixelClouds() {
+  const w = 160, h = 90;
+  const off = document.createElement('canvas');
+  off.width = w; off.height = h;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(w, h);
+  const bayer = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+  const puffs = [
+    [34, 48, 28, 18], [62, 42, 30, 22], [92, 54, 34, 20],
+    [128, 36, 32, 20], [18, 70, 30, 16], [140, 72, 28, 18],
+    [68, 74, 36, 15], [108, 26, 22, 13],
+  ];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let v = 0.08 + (y / h) * 0.24;
+      for (const [px, py, rx, ry] of puffs) {
+        const dx = (x - px) / rx, dy = (y - py) / ry;
+        const d = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
+        v += d * d * 0.72;
+      }
+      const wave = 0.08 * Math.sin(x * 0.19) * Math.cos(y * 0.23);
+      const t = Math.max(0, Math.min(1, v + wave));
+      const thr = bayer[y & 3][x & 3] / 16.0;
+      let col;
+      if (t > 0.62 + (thr - 0.5) * 0.24) col = [248, 250, 255];
+      else if (t > 0.42 + (thr - 0.5) * 0.28) col = [175, 206, 255];
+      else col = [15, 52, 210];
+      const i = (y * w + x) * 4;
+      img.data[i] = col[0]; img.data[i + 1] = col[1]; img.data[i + 2] = col[2]; img.data[i + 3] = 255;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  cctx.imageSmoothingEnabled = false;
+  cctx.drawImage(off, 0, 0, 1920, 1080);
+})();
+
 const scenes = Array.from(document.querySelectorAll('.scene'));
 const show = (id) => scenes.forEach((s) => s.classList.toggle('active', s.id === id));
 const anchor = document.getElementById('mascot-anchor');
@@ -456,7 +501,7 @@ window.renderFrame = function (f) {
   else if (f <= 79) { show('s-phone-light'); document.getElementById('phone-light-frame').style.top = `${128 - ((f - 72) / 7) * 28}px`; setMascot(158, 'color', 485, 540); }
   else if (f <= 88) { show('s-phone-share'); document.getElementById('phone-share-frame').style.top = `${128 - ((f - 80) / 8) * 32}px`; setMascot(158, 'sticker', 485, 540); }
   else if (f <= 97) { show('s-glass'); document.getElementById('glass-img').style.transform = `scale(${(1.01 + ((f - 89) / 8) * 0.06).toFixed(4)})`; setMascot(162, 'sticker'); }
-  else if (f <= 108) { show('s-clouds'); const t = (f - 98) / 10; document.getElementById('clouds-img').style.transform = `scale(${(1.02 + t * 0.06).toFixed(4)}) translateX(${(-t * 18).toFixed(1)}px)`; setMascot(164, 'sticker'); }
+  else if (f <= 108) { show('s-clouds'); const t = (f - 98) / 10; const tr = `scale(${(1.02 + t * 0.06).toFixed(4)}) translateX(${(-t * 18).toFixed(1)}px)`; document.getElementById('clouds-img').style.transform = tr; document.getElementById('clouds-canvas').style.transform = tr; setMascot(164, 'sticker'); }
   else if (f <= 119) { show('s-phone-x'); document.getElementById('phone-x-frame').style.top = `${130 - ((f - 109) / 10) * 30}px`; setMascot(160, 'sticker', 485, 540); }
   else if (f <= 132) { show('s-dotbrand'); setMascot(126, 'sticker', cx('dot-slot'), 474); }
   else if (f <= 145) { show('s-marquee'); const t = (f - 133) / 12; document.getElementById('marquee-top').style.left = `${-120 - t * 180}px`; document.getElementById('marquee-bot').style.left = `${-460 + t * 180}px`; setMascot(162, 'sticker'); }
